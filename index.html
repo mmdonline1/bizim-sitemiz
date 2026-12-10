@@ -479,7 +479,7 @@
         <h1 class="brand-title">💗 Bizim Dünyamız</h1>
         <button id="musicBtn" class="music-toggle" type="button" title="Sesi Aç / Kapat">🔊</button>
       </div>
-      <div id="songSub" class="song-sub">🎵 Yaşlı Amca – Yakamoz Güzeli (İlk dokunuşta başlar)</div>
+      <div id="songSub" class="song-sub">🎵 Yaşlı Amca – Yakamoz Güzeli (Sayfaya tıklayınca başlar)</div>
       <audio id="bgAudio" loop playsinline preload="auto"></audio>
     </header>
 
@@ -602,7 +602,6 @@
 
     const ME_FILE = "IMG_0241.JPG";
     const PARTNER_FILE = "SYOC1973.JPG";
-    const SONG_FILE = "sarki.mp3";
 
     const RAIN_AND_CATCH_FILES = [
       "AXHA3618 - Kopya.JPG",
@@ -668,39 +667,59 @@
     const musicBtn = document.getElementById("musicBtn");
     const songSub = document.getElementById("songSub");
 
-    audioEl.src = toRawUrl(SONG_FILE);
-    audioEl.load();
-
+    const songSources = [
+      toRawUrl("sarki.mp3"),
+      toRawUrl("SARKI.MP3"),
+      toRawUrl("sarki.mp3.mp3")
+    ];
+    let srcIndex = 0;
     let userPaused = false;
+    let allSourcesFailed = false;
 
-    async function tryPlayMusic() {
-      if (userPaused) return;
+    function loadSource(idx) {
+      srcIndex = idx;
+      allSourcesFailed = false;
+      audioEl.src = songSources[srcIndex];
+      audioEl.load();
+    }
+
+    loadSource(0);
+
+    audioEl.addEventListener("error", () => {
+      if (srcIndex + 1 < songSources.length) {
+        loadSource(srcIndex + 1);
+      } else {
+        allSourcesFailed = true;
+        songSub.textContent = "🎵 Depoda sarki.mp3 bulunamadı (dosya adını kontrol et)";
+      }
+    });
+
+    async function tryPlayMusic(fromUserClick = false) {
+      if (userPaused && !fromUserClick) return;
+      if (allSourcesFailed) {
+        if (fromUserClick) showToast("Depoda sarki.mp3 dosyası bulunamadı.");
+        return;
+      }
       try {
         await audioEl.play();
         musicBtn.textContent = "🔊";
         songSub.textContent = "🎵 Yaşlı Amca – Yakamoz Güzeli (Çalıyor)";
-      } catch (_) {}
+      } catch (err) {
+        if (fromUserClick) {
+          showToast("Ses oynatılamadı; tarayıcı ses iznini veya MP3 dosyasını kontrol et.");
+        }
+      }
     }
 
-    window.addEventListener("load", tryPlayMusic);
-    document.addEventListener("pointerdown", tryPlayMusic, { passive: true });
-    document.addEventListener("touchstart", tryPlayMusic, { passive: true });
-
-    audioEl.addEventListener("error", () => {
-      songSub.textContent = `🎵 Depoda "${SONG_FILE}" bulunamadı, dosya adını kontrol et`;
-    });
+    window.addEventListener("load", () => tryPlayMusic(false));
+    document.addEventListener("pointerdown", () => tryPlayMusic(false), { passive: true });
+    document.addEventListener("keydown", () => tryPlayMusic(false), { passive: true });
 
     musicBtn.addEventListener("click", async (ev) => {
       ev.stopPropagation();
       if (audioEl.paused) {
         userPaused = false;
-        try {
-          await audioEl.play();
-          musicBtn.textContent = "🔊";
-          songSub.textContent = "🎵 Yaşlı Amca – Yakamoz Güzeli (Çalıyor)";
-        } catch (_) {
-          showToast("Şarkı başlatılamadı, dosya adını kontrol et.");
-        }
+        await tryPlayMusic(true);
       } else {
         userPaused = true;
         audioEl.pause();
