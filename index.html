@@ -38,7 +38,6 @@
       overflow-x: hidden;
     }
 
-    /* Arka Plan Kalpler & Şeffaf Fotoğraf Yağmuru */
     #ambient-layer {
       position: fixed;
       inset: 0;
@@ -78,7 +77,6 @@
       100% { transform: translateY(115vh) rotate(-4deg); }
     }
 
-    /* Mobil Öncelikli Ana Konteyner */
     .app-shell {
       position: relative;
       z-index: 1;
@@ -101,7 +99,6 @@
       box-shadow: var(--shadow);
     }
 
-    /* Üst Bar & Müzik */
     .top-bar {
       display: flex;
       align-items: center;
@@ -120,29 +117,24 @@
       gap: 6px;
     }
 
-    .music-btn {
+    .music-toggle {
       display: inline-flex;
       align-items: center;
-      gap: 7px;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
       border: none;
-      border-radius: 999px;
-      padding: 9px 14px;
-      font-family: 'Quicksand', sans-serif;
-      font-weight: 700;
-      font-size: 0.82rem;
+      border-radius: 50%;
+      font-size: 1rem;
       color: #fff;
       background: linear-gradient(135deg, #ff4d94, #d81b60);
       box-shadow: 0 6px 16px rgba(216, 27, 96, 0.28);
       cursor: pointer;
-      transition: transform 0.15s ease;
-      max-width: 210px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      flex-shrink: 0;
     }
 
-    .music-btn:active {
-      transform: scale(0.95);
+    .music-toggle:active {
+      transform: scale(0.94);
     }
 
     .song-sub {
@@ -153,7 +145,6 @@
       font-weight: 600;
     }
 
-    /* Canlı Sayaç */
     .section-heading {
       font-family: 'Fredoka', sans-serif;
       font-size: 1.05rem;
@@ -201,7 +192,6 @@
       font-weight: 600;
     }
 
-    /* Aklımdasın Butonu */
     .mind-btn {
       width: 100%;
       border: none;
@@ -237,7 +227,6 @@
       justify-content: center;
     }
 
-    /* Ortak Çiçek */
     .flower-wrap {
       display: flex;
       align-items: center;
@@ -255,7 +244,6 @@
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
-      position: relative;
     }
 
     .flower-emoji {
@@ -318,7 +306,6 @@
       font-weight: 600;
     }
 
-    /* Oyun Sekmeleri */
     .game-tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -487,20 +474,15 @@
   <div id="ambient-layer"></div>
 
   <main class="app-shell">
-    <!-- Üst Başlık & Müzik -->
     <header class="card">
       <div class="top-bar">
         <h1 class="brand-title">💗 Bizim Dünyamız</h1>
-        <button id="musicBtn" class="music-btn" type="button">
-          <span>▶️</span>
-          <span id="musicLabel">Şarkıyı Aç</span>
-        </button>
+        <button id="musicBtn" class="music-toggle" type="button" title="Sesi Aç / Kapat">🔊</button>
       </div>
-      <div class="song-sub">🎵 Yaşlı Amca – Yakamoz Güzeli</div>
-      <audio id="bgAudio" loop preload="metadata"></audio>
+      <div id="songSub" class="song-sub">🎵 Yaşlı Amca – Yakamoz Güzeli (İlk dokunuşta başlar)</div>
+      <audio id="bgAudio" loop playsinline preload="auto"></audio>
     </header>
 
-    <!-- 16 Aralık 2024 Canlı Sayaç -->
     <section class="card">
       <div class="section-heading">
         <span>⏳ Birlikte Geçen Zaman</span>
@@ -535,7 +517,6 @@
       <div class="start-note">Başlangıç: 16 Aralık 2024</div>
     </section>
 
-    <!-- Anlık Aklımdasın Butonu -->
     <section class="card">
       <div class="section-heading">
         <span>💌 Anlık Dokunuş</span>
@@ -545,7 +526,6 @@
       <div id="mindStatus" class="mind-status">Henüz yeni bir dokunuş bekleniyor...</div>
     </section>
 
-    <!-- Ortak Çiçek -->
     <section class="card">
       <div class="section-heading">
         <span>🌱 Ortak Çiçeğimiz</span>
@@ -564,7 +544,6 @@
       </div>
     </section>
 
-    <!-- Mini Oyunlar -->
     <section class="card">
       <div class="section-heading">
         <span>🎮 Mini Oyunlar</span>
@@ -576,7 +555,6 @@
         <button id="tabShoot" class="tab-btn" type="button">🎯 Hedef Vur</button>
       </div>
 
-      <!-- Oyun 1: Fotoğraf Yakalama -->
       <div id="panelCatch" class="game-panel active">
         <div class="hud-row">
           <span>Skor: <strong id="catchScore">0</strong></span>
@@ -586,7 +564,6 @@
         <button id="startCatchBtn" class="start-game-btn" type="button">Yakalama Oyununu Başlat</button>
       </div>
 
-      <!-- Oyun 2: Hedef Seçmeli Atış -->
       <div id="panelShoot" class="game-panel">
         <div class="target-picker">
           <button id="pickMe" class="picker-btn active" type="button">
@@ -620,13 +597,12 @@
       serverTimestamp
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-    // GitHub Depo Dosyaları (mmdonline1/bizim-sitemiz)
     const GH_RAW_BASE = "https://raw.githubusercontent.com/mmdonline1/bizim-sitemiz/main/";
     const toRawUrl = (fileName) => GH_RAW_BASE + encodeURIComponent(fileName);
 
     const ME_FILE = "IMG_0241.JPG";
     const PARTNER_FILE = "SYOC1973.JPG";
-    const SONG_FILE = "Yaşlı Amca - Yakamoz Güzeli [E6INDqlcbNU].mp3";
+    const SONG_FILE = "sarki.mp3";
 
     const RAIN_AND_CATCH_FILES = [
       "AXHA3618 - Kopya.JPG",
@@ -652,17 +628,15 @@
     const meUrl = toRawUrl(ME_FILE);
     const partnerUrl = toRawUrl(PARTNER_FILE);
 
-    // Toast Yardımcı
     const toastEl = document.getElementById("toast");
     let toastTimer;
     function showToast(msg) {
       toastEl.textContent = msg;
       toastEl.classList.add("show");
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2400);
+      toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2600);
     }
 
-    // Arka Plan Kalp & Şeffaf Fotoğraf Yağmuru
     const ambientLayer = document.getElementById("ambient-layer");
     const heartChars = ["💗", "💖", "💕", "🩷"];
 
@@ -689,33 +663,57 @@
       ambientLayer.appendChild(img);
     });
 
-    // Müzik Kontrolü
+    // Otomatik Arka Plan Müziği + Kontrol Butonu
     const audioEl = document.getElementById("bgAudio");
     const musicBtn = document.getElementById("musicBtn");
-    const musicLabel = document.getElementById("musicLabel");
-    audioEl.src = toRawUrl(SONG_FILE);
+    const songSub = document.getElementById("songSub");
 
-    musicBtn.addEventListener("click", async () => {
+    audioEl.src = toRawUrl(SONG_FILE);
+    audioEl.load();
+
+    let userPaused = false;
+
+    async function tryPlayMusic() {
+      if (userPaused) return;
       try {
-        if (audioEl.paused) {
+        await audioEl.play();
+        musicBtn.textContent = "🔊";
+        songSub.textContent = "🎵 Yaşlı Amca – Yakamoz Güzeli (Çalıyor)";
+      } catch (_) {}
+    }
+
+    window.addEventListener("load", tryPlayMusic);
+    document.addEventListener("pointerdown", tryPlayMusic, { passive: true });
+    document.addEventListener("touchstart", tryPlayMusic, { passive: true });
+
+    audioEl.addEventListener("error", () => {
+      songSub.textContent = `🎵 Depoda "${SONG_FILE}" bulunamadı, dosya adını kontrol et`;
+    });
+
+    musicBtn.addEventListener("click", async (ev) => {
+      ev.stopPropagation();
+      if (audioEl.paused) {
+        userPaused = false;
+        try {
           await audioEl.play();
-          musicBtn.firstElementChild.textContent = "⏸️";
-          musicLabel.textContent = "Duraklat";
-        } else {
-          audioEl.pause();
-          musicBtn.firstElementChild.textContent = "▶️";
-          musicLabel.textContent = "Şarkıyı Aç";
+          musicBtn.textContent = "🔊";
+          songSub.textContent = "🎵 Yaşlı Amca – Yakamoz Güzeli (Çalıyor)";
+        } catch (_) {
+          showToast("Şarkı başlatılamadı, dosya adını kontrol et.");
         }
-      } catch (e) {
-        showToast("Ses dosyası yüklenirken bir sorun oluştu.");
+      } else {
+        userPaused = true;
+        audioEl.pause();
+        musicBtn.textContent = "🔇";
+        songSub.textContent = "🎵 Yaşlı Amca – Yakamoz Güzeli (Durduruldu)";
       }
     });
 
     // 16 Aralık 2024 Canlı Sayaç
-    const startDate = new Date(2024, 11, 16, 0, 0, 0); // Aralık = 11
+    const startDate = new Date(2024, 11, 16, 0, 0, 0);
     function updateCounter() {
       const now = new Date();
-      let diffMs = Math.max(0, now - startDate);
+      const diffMs = Math.max(0, now - startDate);
 
       const totalSecs = Math.floor(diffMs / 1000);
       const days = Math.floor(totalSecs / 86400);
@@ -778,7 +776,7 @@
           clientTime: Date.now()
         });
         showToast("Dokunuşun gönderildi! 💗");
-      } catch (e) {
+      } catch (_) {
         mindStatus.textContent = msg + " (Yerel)";
         showToast("Bağlantı kontrol ediliyor...");
       }
@@ -792,7 +790,7 @@
       mindStatus.textContent = `${data.message}${timeStr ? ` • ${timeStr}` : ""}`;
     });
 
-    // Ortak Çiçek Mantığı (12 saatten uzun süre bakım yapılmazsa uyarı verir)
+    // Ortak Çiçek (12 saat bakım uyarısı)
     const careBtn = document.getElementById("careBtn");
     const flowerEmoji = document.getElementById("flowerEmoji");
     const flowerStage = document.getElementById("flowerStage");
@@ -848,7 +846,7 @@
           updatedAt: serverTimestamp()
         });
         showToast("Çiçeğimiz sulandı! +1 Puan 🌱");
-      } catch (e) {
+      } catch (_) {
         showToast("Çiçek yerel olarak güncellendi.");
       }
     });
@@ -911,7 +909,7 @@
       img.style.left = `${x}px`;
       img.style.top = `${y}px`;
 
-      const handleCatch = (ev) => {
+      img.addEventListener("pointerdown", (ev) => {
         ev.preventDefault();
         catchScore++;
         catchScoreEl.textContent = catchScore;
@@ -923,12 +921,10 @@
         catchArena.appendChild(pop);
         setTimeout(() => pop.remove(), 600);
         img.remove();
-      };
+      });
 
-      img.addEventListener("pointerdown", handleCatch);
       catchArena.appendChild(img);
 
-      let frameId;
       function step() {
         y += speed;
         img.style.top = `${y}px`;
@@ -936,10 +932,9 @@
           img.remove();
           return;
         }
-        frameId = requestAnimationFrame(step);
+        requestAnimationFrame(step);
       }
-      frameId = requestAnimationFrame(step);
-      img.dataset.frame = frameId;
+      requestAnimationFrame(step);
     }
 
     startCatchBtn.addEventListener("click", () => {
@@ -1029,7 +1024,6 @@
         shootArena.appendChild(pop);
         setTimeout(() => pop.remove(), 600);
 
-        // Yeni konuma zıplat
         x = Math.random() * Math.max(10, shootArena.clientWidth - 82);
         y = Math.random() * Math.max(10, shootArena.clientHeight - 82);
       });
