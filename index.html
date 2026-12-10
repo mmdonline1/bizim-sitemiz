@@ -422,40 +422,64 @@
       border: 3px solid var(--pink-main);
       box-shadow: 0 8px 18px rgba(216, 27, 96, 0.28);
       pointer-events: none;
+      z-index: 2;
     }
 
-    .gun-base {
+    /* En altta duran tabanca gövdesi + namlu */
+    .pistol-stage {
       position: absolute;
-      bottom: 8px;
+      bottom: 6px;
       left: 50%;
       transform: translateX(-50%) rotate(0deg);
-      transform-origin: 50% 80%;
-      width: 56px;
-      height: 56px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.9);
-      border: 2px solid var(--pink-main);
-      box-shadow: 0 6px 14px rgba(216, 27, 96, 0.22);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.65rem;
+      transform-origin: 50% 72%;
+      width: 54px;
+      height: 64px;
       pointer-events: none;
-      transition: transform 0.08s ease;
       z-index: 4;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
     }
 
-    .gun-base.recoil {
-      transform: translateX(-50%) translateY(4px) scale(0.92);
+    .pistol-barrel {
+      width: 10px;
+      height: 22px;
+      border-radius: 5px 5px 2px 2px;
+      background: linear-gradient(180deg, #4a152b, #8a3b5c);
+      border: 1.5px solid #fff;
+      margin-bottom: -3px;
+    }
+
+    .pistol-body {
+      width: 34px;
+      height: 22px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #ff3b8d, #b0003a);
+      border: 2px solid #fff;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+      position: relative;
+    }
+
+    .pistol-grip {
+      width: 12px;
+      height: 16px;
+      border-radius: 0 0 6px 6px;
+      background: #4a152b;
+      position: absolute;
+      left: 50%;
+      top: 16px;
+      transform: translateX(-50%);
     }
 
     .bullet {
       position: absolute;
-      width: 11px;
-      height: 11px;
+      width: 14px;
+      height: 14px;
       border-radius: 50%;
-      background: radial-gradient(circle, #fff 15%, #ff1744 65%, #b71c1c 100%);
-      box-shadow: 0 0 10px rgba(255, 23, 68, 0.85);
+      background: #ff1744;
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 12px rgba(255, 23, 68, 0.95);
       pointer-events: none;
       z-index: 5;
       transform: translate(-50%, -50%);
@@ -596,7 +620,7 @@
 
       <div class="game-tabs">
         <button id="tabCatch" class="tab-btn active" type="button">📸 Fotoğraf Yakala</button>
-        <button id="tabShoot" class="tab-btn" type="button">🎯 Silahlı Atış</button>
+        <button id="tabShoot" class="tab-btn" type="button">🎯 Tabanca Atışı</button>
       </div>
 
       <div id="panelCatch" class="game-panel active">
@@ -624,9 +648,14 @@
           <span>Süre: <strong id="shootTime">25</strong>sn</span>
         </div>
         <div id="shootArena" class="arena">
-          <div id="gunEl" class="gun-base">🔫</div>
+          <div id="pistolEl" class="pistol-stage">
+            <div class="pistol-barrel"></div>
+            <div class="pistol-body">
+              <div class="pistol-grip"></div>
+            </div>
+          </div>
         </div>
-        <button id="startShootBtn" class="start-game-btn" type="button">Atış Oyununu Başlat</button>
+        <button id="startShootBtn" class="start-game-btn" type="button">Tabanca Atışını Başlat</button>
       </div>
     </section>
   </main>
@@ -638,6 +667,7 @@
     import {
       getFirestore,
       doc,
+      getDoc,
       setDoc,
       onSnapshot,
       serverTimestamp
@@ -708,7 +738,7 @@
       ambientLayer.appendChild(img);
     });
 
-    // Otomatik Arka Plan Müziği + Kontrol Butonu
+    // Müzik
     const audioEl = document.getElementById("bgAudio");
     const musicBtn = document.getElementById("musicBtn");
     const songSub = document.getElementById("songSub");
@@ -804,7 +834,7 @@
     updateCounter();
     setInterval(updateCounter, 1000);
 
-    // Firebase Bağlantısı
+    // Firebase
     const firebaseConfig = {
       apiKey: "AIzaSyDO5D-U6iKcJWfdY4-xeShH9I6o3BnUbKE",
       authDomain: "bizim-sitemiz-64946.firebaseapp.com",
@@ -821,12 +851,11 @@
     const mindDocRef = doc(db, "bizim_alan", "aklimdasin");
     const flowerDocRef = doc(db, "bizim_alan", "ortak_cicek");
 
-    // Cihaz/Kişi Kimliği (her kişi günde en fazla 1 kez, toplam günde en fazla 2 kez sulayabilir)
     function getActorId() {
-      const key = "bizim_sitemiz_actor_id";
+      const key = "bizim_actor_v1";
       let id = localStorage.getItem(key);
       if (!id) {
-        id = "user_" + Math.random().toString(36).slice(2, 10) + "_" + Date.now().toString(36);
+        id = "actor_" + Math.random().toString(36).slice(2, 11);
         localStorage.setItem(key, id);
       }
       return id;
@@ -835,10 +864,7 @@
 
     function getTodayKey() {
       const d = new Date();
-      const y = d.getFullYear();
-      const m = String(d.getMonth() + 1).padStart(2, "0");
-      const day = String(d.getDate()).padStart(2, "0");
-      return `${y}-${m}-${day}`;
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
     }
 
     const mindBtn = document.getElementById("mindBtn");
@@ -875,7 +901,7 @@
       mindStatus.textContent = `${data.message}${timeStr ? ` • ${timeStr}` : ""}`;
     });
 
-    // Ortak Çiçek: Günde en fazla 2 sulama + herkes günde 1 kez basabilir
+    // Ortak Çiçek: Günde en fazla 2 sulama + kişi başına günde 1 hak
     const careBtn = document.getElementById("careBtn");
     const flowerEmoji = document.getElementById("flowerEmoji");
     const flowerStage = document.getElementById("flowerStage");
@@ -890,10 +916,9 @@
       dailyActors: []
     };
 
-    function getTodayActors(flowerData) {
-      const today = getTodayKey();
-      if (flowerData.dayKey !== today) return [];
-      return Array.isArray(flowerData.dailyActors) ? flowerData.dailyActors : [];
+    function getTodayActors(data) {
+      if (data.dayKey !== getTodayKey()) return [];
+      return Array.isArray(data.dailyActors) ? data.dailyActors : [];
     }
 
     function renderFlower() {
@@ -903,9 +928,9 @@
       const needsCare = hoursSinceCare >= 12;
 
       const todayActors = getTodayActors(latestFlower);
-      const alreadyWateredToday = todayActors.includes(myActorId);
-      const dailyLimitReached = todayActors.length >= 2;
-      const canWater = !alreadyWateredToday && !dailyLimitReached;
+      const iAlreadyWatered = todayActors.includes(myActorId);
+      const totalLimitReached = todayActors.length >= 2;
+      const canWater = !iAlreadyWatered && !totalLimitReached;
 
       flowerPoints.textContent = `${pts} Puan`;
 
@@ -932,55 +957,76 @@
       }
 
       careBtn.disabled = !canWater;
-      if (alreadyWateredToday) {
+      if (iAlreadyWatered) {
         careBtn.textContent = "✅ Bugünkü Hakkını Kullandın";
-      } else if (dailyLimitReached) {
-        careBtn.textContent = "⏳ Günlük 2 Sulama Limiti Doldu";
+      } else if (totalLimitReached) {
+        careBtn.textContent = "⏳ Günlük 2 Sulama Doldu";
       } else {
         careBtn.textContent = `💧 Çiçeği Sula (${todayActors.length}/2 bugün)`;
       }
 
       const d = new Date(lastMs);
-      flowerMeta.textContent = `Bugün sulanan: ${todayActors.length}/2 • Son bakım: ${d.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" })}`;
+      flowerMeta.textContent = `Bugün: ${todayActors.length}/2 sulama • Son bakım: ${d.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" })}`;
     }
 
     careBtn.addEventListener("click", async () => {
+      careBtn.disabled = true;
       const today = getTodayKey();
-      const currentActors = getTodayActors(latestFlower);
-
-      if (currentActors.includes(myActorId)) {
-        showToast("Bugün zaten 1 kez suladın!");
-        renderFlower();
-        return;
-      }
-      if (currentActors.length >= 2) {
-        showToast("Çiçek bugün en fazla 2 kez sulanabilir!");
-        renderFlower();
-        return;
-      }
-
-      const nextActors = [...currentActors, myActorId];
-      const nowMs = Date.now();
-      const nextPts = (latestFlower.points || 0) + 1;
-
-      latestFlower = {
-        points: nextPts,
-        lastCareMs: nowMs,
-        dayKey: today,
-        dailyActors: nextActors
-      };
-      renderFlower();
 
       try {
+        const snap = await getDoc(flowerDocRef);
+        const remoteData = snap.exists() ? snap.data() : latestFlower;
+        const currentActors = remoteData.dayKey === today && Array.isArray(remoteData.dailyActors)
+          ? remoteData.dailyActors
+          : [];
+        const currentPoints = typeof remoteData.points === "number" ? remoteData.points : (latestFlower.points || 0);
+
+        if (currentActors.includes(myActorId)) {
+          showToast("Bugün zaten 1 kez sulama yaptın!");
+          latestFlower = {
+            points: currentPoints,
+            lastCareMs: typeof remoteData.lastCareMs === "number" ? remoteData.lastCareMs : Date.now(),
+            dayKey: today,
+            dailyActors: currentActors
+          };
+          renderFlower();
+          return;
+        }
+
+        if (currentActors.length >= 2) {
+          showToast("Çiçek bugün en fazla 2 kez sulanabilir!");
+          latestFlower = {
+            points: currentPoints,
+            lastCareMs: typeof remoteData.lastCareMs === "number" ? remoteData.lastCareMs : Date.now(),
+            dayKey: today,
+            dailyActors: currentActors
+          };
+          renderFlower();
+          return;
+        }
+
+        const nextActors = [...currentActors, myActorId];
+        const nextPoints = currentPoints + 1;
+        const nowMs = Date.now();
+
         await setDoc(flowerDocRef, {
-          points: nextPts,
+          points: nextPoints,
           lastCareMs: nowMs,
           dayKey: today,
           dailyActors: nextActors,
           updatedAt: serverTimestamp()
         });
+
+        latestFlower = {
+          points: nextPoints,
+          lastCareMs: nowMs,
+          dayKey: today,
+          dailyActors: nextActors
+        };
+        renderFlower();
         showToast("Çiçeğimiz sulandı! +1 Puan 🌱");
       } catch (_) {
+        renderFlower();
         showToast("Bağlantı kontrol ediliyor...");
       }
     });
@@ -1000,7 +1046,7 @@
     setInterval(renderFlower, 60000);
     renderFlower();
 
-    // Sekme Geçişleri
+    // Sekmeler
     const tabCatch = document.getElementById("tabCatch");
     const tabShoot = document.getElementById("tabShoot");
     const panelCatch = document.getElementById("panelCatch");
@@ -1098,13 +1144,13 @@
       }, 1000);
     });
 
-    // Mini Oyun 2: Alttan Silahlı ve Mermili Atış Oyunu
+    // Mini Oyun 2: Altta Tabancalı ve Mermili Atış Oyunu
     const pickMeBtn = document.getElementById("pickMe");
     const pickPartnerBtn = document.getElementById("pickPartner");
     const previewMe = document.getElementById("previewMe");
     const previewPartner = document.getElementById("previewPartner");
     const shootArena = document.getElementById("shootArena");
-    const gunEl = document.getElementById("gunEl");
+    const pistolEl = document.getElementById("pistolEl");
     const startShootBtn = document.getElementById("startShootBtn");
     const shootScoreEl = document.getElementById("shootScore");
     const shootTimeEl = document.getElementById("shootTime");
@@ -1118,8 +1164,9 @@
     let shootScore = 0;
     let shootTimeLeft = 25;
     let shootActive = false;
+    let aimAngleDeg = 0;
 
-    let target = {
+    const target = {
       el: null,
       x: 120,
       y: 60,
@@ -1168,44 +1215,61 @@
       target.el = img;
     }
 
+    function pointPistolTowards(px, py) {
+      const gunOriginX = shootArena.clientWidth / 2;
+      const gunOriginY = shootArena.clientHeight - 38;
+      const dx = px - gunOriginX;
+      const dy = py - gunOriginY;
+      aimAngleDeg = (Math.atan2(dy, dx) * 180) / Math.PI + 90;
+      pistolEl.style.transform = `translateX(-50%) rotate(${aimAngleDeg}deg)`;
+    }
+
     function fireBulletAt(clickX, clickY) {
       if (!shootActive) return;
 
       const gunOriginX = shootArena.clientWidth / 2;
-      const gunOriginY = shootArena.clientHeight - 36;
+      const gunOriginY = shootArena.clientHeight - 38;
 
       const dx = clickX - gunOriginX;
       const dy = clickY - gunOriginY;
       const len = Math.hypot(dx, dy) || 1;
-      const speed = 9.5;
+      const speed = 10;
 
-      // Silahı tıklanan yöne çevir
-      const angleDeg = (Math.atan2(dy, dx) * 180) / Math.PI + 90;
-      gunEl.style.transform = `translateX(-50%) rotate(${angleDeg}deg)`;
-      gunEl.classList.add("recoil");
-      setTimeout(() => gunEl.classList.remove("recoil"), 90);
+      pointPistolTowards(clickX, clickY);
+      pistolEl.style.transform = `translateX(-50%) rotate(${aimAngleDeg}deg) scale(0.92)`;
+      setTimeout(() => {
+        pistolEl.style.transform = `translateX(-50%) rotate(${aimAngleDeg}deg) scale(1)`;
+      }, 90);
+
+      // Mermi namlu ucundan başlasın
+      const muzzleX = gunOriginX + (dx / len) * 26;
+      const muzzleY = gunOriginY + (dy / len) * 26;
 
       const bEl = document.createElement("div");
       bEl.className = "bullet";
-      bEl.style.left = `${gunOriginX}px`;
-      bEl.style.top = `${gunOriginY}px`;
+      bEl.style.left = `${muzzleX}px`;
+      bEl.style.top = `${muzzleY}px`;
       shootArena.appendChild(bEl);
 
       bullets.push({
         el: bEl,
-        x: gunOriginX,
-        y: gunOriginY,
+        x: muzzleX,
+        y: muzzleY,
         vx: (dx / len) * speed,
         vy: (dy / len) * speed
       });
     }
 
+    shootArena.addEventListener("pointermove", (ev) => {
+      if (!shootActive) return;
+      const rect = shootArena.getBoundingClientRect();
+      pointPistolTowards(ev.clientX - rect.left, ev.clientY - rect.top);
+    });
+
     shootArena.addEventListener("pointerdown", (ev) => {
       if (!shootActive) return;
       const rect = shootArena.getBoundingClientRect();
-      const x = ev.clientX - rect.left;
-      const y = ev.clientY - rect.top;
-      fireBulletAt(x, y);
+      fireBulletAt(ev.clientX - rect.left, ev.clientY - rect.top);
     });
 
     function stepShootLoop() {
@@ -1214,13 +1278,12 @@
       const w = shootArena.clientWidth;
       const h = shootArena.clientHeight;
 
-      // Hedefi hareket ettir
       if (target.el) {
         target.x += target.vx;
         target.y += target.vy;
 
         const minY = 8;
-        const maxY = h - target.size - 72;
+        const maxY = h - target.size - 78;
         const maxX = w - target.size;
 
         if (target.x <= 0 || target.x >= maxX) target.vx *= -1;
@@ -1233,10 +1296,9 @@
         target.el.style.top = `${target.y}px`;
       }
 
-      // Mermileri ilerlet ve hedef çarpışmasını kontrol et
       const tCenterX = target.x + target.size / 2;
       const tCenterY = target.y + target.size / 2;
-      const hitRadius = target.size / 2 + 8;
+      const hitRadius = target.size / 2 + 10;
 
       for (let i = bullets.length - 1; i >= 0; i--) {
         const b = bullets[i];
@@ -1258,9 +1320,8 @@
           shootArena.appendChild(pop);
           setTimeout(() => pop.remove(), 600);
 
-          // Hedefi yeni noktaya taşı
           target.x = Math.random() * Math.max(10, w - target.size);
-          target.y = 12 + Math.random() * Math.max(20, h - target.size - 80);
+          target.y = 12 + Math.random() * Math.max(20, h - target.size - 86);
 
           b.el.remove();
           bullets.splice(i, 1);
@@ -1283,9 +1344,10 @@
 
       shootScore = 0;
       shootTimeLeft = 25;
+      aimAngleDeg = 0;
       shootScoreEl.textContent = "0";
       shootTimeEl.textContent = "25";
-      gunEl.style.transform = "translateX(-50%) rotate(0deg)";
+      pistolEl.style.transform = "translateX(-50%) rotate(0deg)";
       startShootBtn.disabled = true;
       shootActive = true;
 
@@ -1300,7 +1362,8 @@
           cancelAnimationFrame(shootMoveId);
           clearInterval(shootTimerId);
           clearShootEntities();
-          gunEl.style.transform = "translateX(-50%) rotate(0deg)";
+          aimAngleDeg = 0;
+          pistolEl.style.transform = "translateX(-50%) rotate(0deg)";
           startShootBtn.disabled = false;
           showToast(`Oyun bitti! İsabet: ${shootScore} 🎯`);
         }
