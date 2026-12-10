@@ -264,7 +264,7 @@
     }
 
     .flower-alert {
-      font-size: 0.83rem;
+      font-size: 0.82rem;
       font-weight: 700;
       padding: 8px 10px;
       border-radius: 12px;
@@ -288,22 +288,29 @@
       padding: 10px 12px;
       font-family: 'Quicksand', sans-serif;
       font-weight: 700;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       color: #fff;
       background: linear-gradient(135deg, #2ec4b6, #1b9aaa);
       box-shadow: 0 6px 14px rgba(27, 154, 170, 0.25);
       cursor: pointer;
     }
 
-    .care-btn:active {
+    .care-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .care-btn:active:not(:disabled) {
       transform: scale(0.97);
     }
 
     .flower-meta {
-      font-size: 0.74rem;
+      font-size: 0.73rem;
       color: var(--text-muted);
       margin-top: 6px;
       font-weight: 600;
+      line-height: 1.35;
     }
 
     .game-tabs {
@@ -352,9 +359,9 @@
     .arena {
       position: relative;
       width: 100%;
-      height: 330px;
+      height: 340px;
       border-radius: 18px;
-      background: linear-gradient(180deg, rgba(255, 240, 247, 0.92), rgba(255, 214, 232, 0.92));
+      background: linear-gradient(180deg, rgba(255, 240, 247, 0.94), rgba(255, 214, 232, 0.94));
       border: 2px solid rgba(255, 59, 141, 0.25);
       overflow: hidden;
       touch-action: none;
@@ -408,14 +415,50 @@
 
     .shoot-target {
       position: absolute;
-      width: 76px;
-      height: 76px;
+      width: 72px;
+      height: 72px;
       border-radius: 50%;
       object-fit: cover;
       border: 3px solid var(--pink-main);
       box-shadow: 0 8px 18px rgba(216, 27, 96, 0.28);
-      cursor: pointer;
+      pointer-events: none;
+    }
+
+    .gun-base {
+      position: absolute;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%) rotate(0deg);
+      transform-origin: 50% 80%;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.9);
+      border: 2px solid var(--pink-main);
+      box-shadow: 0 6px 14px rgba(216, 27, 96, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.65rem;
+      pointer-events: none;
       transition: transform 0.08s ease;
+      z-index: 4;
+    }
+
+    .gun-base.recoil {
+      transform: translateX(-50%) translateY(4px) scale(0.92);
+    }
+
+    .bullet {
+      position: absolute;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fff 15%, #ff1744 65%, #b71c1c 100%);
+      box-shadow: 0 0 10px rgba(255, 23, 68, 0.85);
+      pointer-events: none;
+      z-index: 5;
+      transform: translate(-50%, -50%);
     }
 
     .hit-pop {
@@ -425,6 +468,7 @@
       color: var(--pink-deep);
       pointer-events: none;
       animation: popUp 0.6s ease forwards;
+      z-index: 6;
     }
 
     @keyframes popUp {
@@ -538,8 +582,8 @@
         </div>
         <div class="flower-info">
           <div id="flowerAlert" class="flower-alert alert-ok">Çiçeğimiz mutlu ve canlı!</div>
-          <button id="careBtn" class="care-btn" type="button">💧 Çiçeğe Bak & Sulama Yap</button>
-          <div id="flowerMeta" class="flower-meta">Son bakım bilgisi yükleniyor...</div>
+          <button id="careBtn" class="care-btn" type="button">💧 Çiçeği Sula</button>
+          <div id="flowerMeta" class="flower-meta">Günlük hak bilgisi yükleniyor...</div>
         </div>
       </div>
     </section>
@@ -552,7 +596,7 @@
 
       <div class="game-tabs">
         <button id="tabCatch" class="tab-btn active" type="button">📸 Fotoğraf Yakala</button>
-        <button id="tabShoot" class="tab-btn" type="button">🎯 Hedef Vur</button>
+        <button id="tabShoot" class="tab-btn" type="button">🎯 Silahlı Atış</button>
       </div>
 
       <div id="panelCatch" class="game-panel active">
@@ -579,7 +623,9 @@
           <span>İsabet: <strong id="shootScore">0</strong></span>
           <span>Süre: <strong id="shootTime">25</strong>sn</span>
         </div>
-        <div id="shootArena" class="arena"></div>
+        <div id="shootArena" class="arena">
+          <div id="gunEl" class="gun-base">🔫</div>
+        </div>
         <button id="startShootBtn" class="start-game-btn" type="button">Atış Oyununu Başlat</button>
       </div>
     </section>
@@ -690,14 +736,14 @@
         loadSource(srcIndex + 1);
       } else {
         allSourcesFailed = true;
-        songSub.textContent = "🎵 Depoda sarki.mp3 bulunamadı (dosya adını kontrol et)";
+        songSub.textContent = "🎵 Depoda sarki.mp3 bulunamadı veya boş görünüyor";
       }
     });
 
     async function tryPlayMusic(fromUserClick = false) {
       if (userPaused && !fromUserClick) return;
       if (allSourcesFailed) {
-        if (fromUserClick) showToast("Depoda sarki.mp3 dosyası bulunamadı.");
+        if (fromUserClick) showToast("Depodaki sarki.mp3 dosyasını kontrol et.");
         return;
       }
       try {
@@ -706,7 +752,7 @@
         songSub.textContent = "🎵 Yaşlı Amca – Yakamoz Güzeli (Çalıyor)";
       } catch (err) {
         if (fromUserClick) {
-          showToast("Ses oynatılamadı; tarayıcı ses iznini veya MP3 dosyasını kontrol et.");
+          showToast("Ses oynatılamadı; MP3 dosyasını kontrol et.");
         }
       }
     }
@@ -775,6 +821,26 @@
     const mindDocRef = doc(db, "bizim_alan", "aklimdasin");
     const flowerDocRef = doc(db, "bizim_alan", "ortak_cicek");
 
+    // Cihaz/Kişi Kimliği (her kişi günde en fazla 1 kez, toplam günde en fazla 2 kez sulayabilir)
+    function getActorId() {
+      const key = "bizim_sitemiz_actor_id";
+      let id = localStorage.getItem(key);
+      if (!id) {
+        id = "user_" + Math.random().toString(36).slice(2, 10) + "_" + Date.now().toString(36);
+        localStorage.setItem(key, id);
+      }
+      return id;
+    }
+    const myActorId = getActorId();
+
+    function getTodayKey() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
     const mindBtn = document.getElementById("mindBtn");
     const mindStatus = document.getElementById("mindStatus");
     const loveNotes = [
@@ -809,7 +875,7 @@
       mindStatus.textContent = `${data.message}${timeStr ? ` • ${timeStr}` : ""}`;
     });
 
-    // Ortak Çiçek (12 saat bakım uyarısı)
+    // Ortak Çiçek: Günde en fazla 2 sulama + herkes günde 1 kez basabilir
     const careBtn = document.getElementById("careBtn");
     const flowerEmoji = document.getElementById("flowerEmoji");
     const flowerStage = document.getElementById("flowerStage");
@@ -817,13 +883,29 @@
     const flowerAlert = document.getElementById("flowerAlert");
     const flowerMeta = document.getElementById("flowerMeta");
 
-    let latestFlower = { points: 0, lastCareMs: Date.now() };
+    let latestFlower = {
+      points: 0,
+      lastCareMs: Date.now(),
+      dayKey: getTodayKey(),
+      dailyActors: []
+    };
+
+    function getTodayActors(flowerData) {
+      const today = getTodayKey();
+      if (flowerData.dayKey !== today) return [];
+      return Array.isArray(flowerData.dailyActors) ? flowerData.dailyActors : [];
+    }
 
     function renderFlower() {
       const pts = latestFlower.points || 0;
       const lastMs = latestFlower.lastCareMs || Date.now();
       const hoursSinceCare = (Date.now() - lastMs) / (1000 * 60 * 60);
       const needsCare = hoursSinceCare >= 12;
+
+      const todayActors = getTodayActors(latestFlower);
+      const alreadyWateredToday = todayActors.includes(myActorId);
+      const dailyLimitReached = todayActors.length >= 2;
+      const canWater = !alreadyWateredToday && !dailyLimitReached;
 
       flowerPoints.textContent = `${pts} Puan`;
 
@@ -843,30 +925,63 @@
 
       if (needsCare) {
         flowerAlert.className = "flower-alert alert-warn";
-        flowerAlert.textContent = "⚠️ Çiçeğe uzun süredir bakılmadı! Hemen sula.";
+        flowerAlert.textContent = "⚠️ Çiçeğe uzun süredir bakılmadı! Sulanmayı bekliyor.";
       } else {
         flowerAlert.className = "flower-alert alert-ok";
         flowerAlert.textContent = "🌿 Çiçeğimiz mutlu ve büyüyor!";
       }
 
+      careBtn.disabled = !canWater;
+      if (alreadyWateredToday) {
+        careBtn.textContent = "✅ Bugünkü Hakkını Kullandın";
+      } else if (dailyLimitReached) {
+        careBtn.textContent = "⏳ Günlük 2 Sulama Limiti Doldu";
+      } else {
+        careBtn.textContent = `💧 Çiçeği Sula (${todayActors.length}/2 bugün)`;
+      }
+
       const d = new Date(lastMs);
-      flowerMeta.textContent = `Son bakım: ${d.toLocaleDateString("tr-TR")} ${d.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" })}`;
+      flowerMeta.textContent = `Bugün sulanan: ${todayActors.length}/2 • Son bakım: ${d.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" })}`;
     }
 
     careBtn.addEventListener("click", async () => {
+      const today = getTodayKey();
+      const currentActors = getTodayActors(latestFlower);
+
+      if (currentActors.includes(myActorId)) {
+        showToast("Bugün zaten 1 kez suladın!");
+        renderFlower();
+        return;
+      }
+      if (currentActors.length >= 2) {
+        showToast("Çiçek bugün en fazla 2 kez sulanabilir!");
+        renderFlower();
+        return;
+      }
+
+      const nextActors = [...currentActors, myActorId];
       const nowMs = Date.now();
       const nextPts = (latestFlower.points || 0) + 1;
-      latestFlower = { points: nextPts, lastCareMs: nowMs };
+
+      latestFlower = {
+        points: nextPts,
+        lastCareMs: nowMs,
+        dayKey: today,
+        dailyActors: nextActors
+      };
       renderFlower();
+
       try {
         await setDoc(flowerDocRef, {
           points: nextPts,
           lastCareMs: nowMs,
+          dayKey: today,
+          dailyActors: nextActors,
           updatedAt: serverTimestamp()
         });
         showToast("Çiçeğimiz sulandı! +1 Puan 🌱");
       } catch (_) {
-        showToast("Çiçek yerel olarak güncellendi.");
+        showToast("Bağlantı kontrol ediliyor...");
       }
     });
 
@@ -875,7 +990,9 @@
       const data = snap.data();
       latestFlower = {
         points: typeof data.points === "number" ? data.points : 0,
-        lastCareMs: typeof data.lastCareMs === "number" ? data.lastCareMs : Date.now()
+        lastCareMs: typeof data.lastCareMs === "number" ? data.lastCareMs : Date.now(),
+        dayKey: typeof data.dayKey === "string" ? data.dayKey : getTodayKey(),
+        dailyActors: Array.isArray(data.dailyActors) ? data.dailyActors : []
       };
       renderFlower();
     });
@@ -981,12 +1098,13 @@
       }, 1000);
     });
 
-    // Mini Oyun 2: Hedef Seçmeli Atış Oyunu
+    // Mini Oyun 2: Alttan Silahlı ve Mermili Atış Oyunu
     const pickMeBtn = document.getElementById("pickMe");
     const pickPartnerBtn = document.getElementById("pickPartner");
     const previewMe = document.getElementById("previewMe");
     const previewPartner = document.getElementById("previewPartner");
     const shootArena = document.getElementById("shootArena");
+    const gunEl = document.getElementById("gunEl");
     const startShootBtn = document.getElementById("startShootBtn");
     const shootScoreEl = document.getElementById("shootScore");
     const shootTimeEl = document.getElementById("shootTime");
@@ -999,92 +1117,190 @@
     let shootTimerId = null;
     let shootScore = 0;
     let shootTimeLeft = 25;
-    let activeTargetEl = null;
+    let shootActive = false;
+
+    let target = {
+      el: null,
+      x: 120,
+      y: 60,
+      vx: 2.3,
+      vy: 1.9,
+      size: 72
+    };
+
+    const bullets = [];
 
     pickMeBtn.addEventListener("click", () => {
       selectedTargetUrl = meUrl;
       pickMeBtn.classList.add("active");
       pickPartnerBtn.classList.remove("active");
-      if (activeTargetEl) activeTargetEl.src = selectedTargetUrl;
+      if (target.el) target.el.src = selectedTargetUrl;
     });
 
     pickPartnerBtn.addEventListener("click", () => {
       selectedTargetUrl = partnerUrl;
       pickPartnerBtn.classList.add("active");
       pickMeBtn.classList.remove("active");
-      if (activeTargetEl) activeTargetEl.src = selectedTargetUrl;
+      if (target.el) target.el.src = selectedTargetUrl;
     });
 
+    function clearShootEntities() {
+      shootArena.querySelectorAll(".shoot-target, .bullet").forEach((el) => el.remove());
+      bullets.length = 0;
+      target.el = null;
+    }
+
     function createShootTarget() {
-      shootArena.innerHTML = "";
       const img = document.createElement("img");
       img.className = "shoot-target";
       img.src = selectedTargetUrl;
       img.alt = "Hedef";
 
-      let x = Math.random() * Math.max(10, shootArena.clientWidth - 82);
-      let y = Math.random() * Math.max(10, shootArena.clientHeight - 82);
-      let vx = (Math.random() < 0.5 ? -1 : 1) * (2.2 + Math.random() * 1.4);
-      let vy = (Math.random() < 0.5 ? -1 : 1) * (2.2 + Math.random() * 1.4);
+      target.size = 72;
+      target.x = Math.random() * Math.max(10, shootArena.clientWidth - target.size - 10);
+      target.y = 14 + Math.random() * Math.max(20, shootArena.clientHeight - 170);
+      target.vx = (Math.random() < 0.5 ? -1 : 1) * (2.2 + Math.random() * 1.3);
+      target.vy = (Math.random() < 0.5 ? -1 : 1) * (1.8 + Math.random() * 1.1);
 
-      img.style.left = `${x}px`;
-      img.style.top = `${y}px`;
-
-      img.addEventListener("pointerdown", (ev) => {
-        ev.preventDefault();
-        shootScore++;
-        shootScoreEl.textContent = shootScore;
-
-        const pop = document.createElement("div");
-        pop.className = "hit-pop";
-        pop.textContent = "💥 +1";
-        pop.style.left = `${x + 18}px`;
-        pop.style.top = `${y + 10}px`;
-        shootArena.appendChild(pop);
-        setTimeout(() => pop.remove(), 600);
-
-        x = Math.random() * Math.max(10, shootArena.clientWidth - 82);
-        y = Math.random() * Math.max(10, shootArena.clientHeight - 82);
-      });
-
+      img.style.left = `${target.x}px`;
+      img.style.top = `${target.y}px`;
       shootArena.appendChild(img);
-      activeTargetEl = img;
+      target.el = img;
+    }
 
-      function move() {
-        const w = shootArena.clientWidth - 76;
-        const h = shootArena.clientHeight - 76;
-        x += vx;
-        y += vy;
-        if (x <= 0 || x >= w) vx *= -1;
-        if (y <= 0 || y >= h) vy *= -1;
-        x = Math.max(0, Math.min(w, x));
-        y = Math.max(0, Math.min(h, y));
-        img.style.left = `${x}px`;
-        img.style.top = `${y}px`;
-        shootMoveId = requestAnimationFrame(move);
+    function fireBulletAt(clickX, clickY) {
+      if (!shootActive) return;
+
+      const gunOriginX = shootArena.clientWidth / 2;
+      const gunOriginY = shootArena.clientHeight - 36;
+
+      const dx = clickX - gunOriginX;
+      const dy = clickY - gunOriginY;
+      const len = Math.hypot(dx, dy) || 1;
+      const speed = 9.5;
+
+      // Silahı tıklanan yöne çevir
+      const angleDeg = (Math.atan2(dy, dx) * 180) / Math.PI + 90;
+      gunEl.style.transform = `translateX(-50%) rotate(${angleDeg}deg)`;
+      gunEl.classList.add("recoil");
+      setTimeout(() => gunEl.classList.remove("recoil"), 90);
+
+      const bEl = document.createElement("div");
+      bEl.className = "bullet";
+      bEl.style.left = `${gunOriginX}px`;
+      bEl.style.top = `${gunOriginY}px`;
+      shootArena.appendChild(bEl);
+
+      bullets.push({
+        el: bEl,
+        x: gunOriginX,
+        y: gunOriginY,
+        vx: (dx / len) * speed,
+        vy: (dy / len) * speed
+      });
+    }
+
+    shootArena.addEventListener("pointerdown", (ev) => {
+      if (!shootActive) return;
+      const rect = shootArena.getBoundingClientRect();
+      const x = ev.clientX - rect.left;
+      const y = ev.clientY - rect.top;
+      fireBulletAt(x, y);
+    });
+
+    function stepShootLoop() {
+      if (!shootActive) return;
+
+      const w = shootArena.clientWidth;
+      const h = shootArena.clientHeight;
+
+      // Hedefi hareket ettir
+      if (target.el) {
+        target.x += target.vx;
+        target.y += target.vy;
+
+        const minY = 8;
+        const maxY = h - target.size - 72;
+        const maxX = w - target.size;
+
+        if (target.x <= 0 || target.x >= maxX) target.vx *= -1;
+        if (target.y <= minY || target.y >= maxY) target.vy *= -1;
+
+        target.x = Math.max(0, Math.min(maxX, target.x));
+        target.y = Math.max(minY, Math.min(maxY, target.y));
+
+        target.el.style.left = `${target.x}px`;
+        target.el.style.top = `${target.y}px`;
       }
-      shootMoveId = requestAnimationFrame(move);
+
+      // Mermileri ilerlet ve hedef çarpışmasını kontrol et
+      const tCenterX = target.x + target.size / 2;
+      const tCenterY = target.y + target.size / 2;
+      const hitRadius = target.size / 2 + 8;
+
+      for (let i = bullets.length - 1; i >= 0; i--) {
+        const b = bullets[i];
+        b.x += b.vx;
+        b.y += b.vy;
+        b.el.style.left = `${b.x}px`;
+        b.el.style.top = `${b.y}px`;
+
+        const dist = Math.hypot(b.x - tCenterX, b.y - tCenterY);
+        if (dist <= hitRadius) {
+          shootScore++;
+          shootScoreEl.textContent = shootScore;
+
+          const pop = document.createElement("div");
+          pop.className = "hit-pop";
+          pop.textContent = "💥 +1";
+          pop.style.left = `${tCenterX - 16}px`;
+          pop.style.top = `${tCenterY - 14}px`;
+          shootArena.appendChild(pop);
+          setTimeout(() => pop.remove(), 600);
+
+          // Hedefi yeni noktaya taşı
+          target.x = Math.random() * Math.max(10, w - target.size);
+          target.y = 12 + Math.random() * Math.max(20, h - target.size - 80);
+
+          b.el.remove();
+          bullets.splice(i, 1);
+          continue;
+        }
+
+        if (b.x < -20 || b.x > w + 20 || b.y < -20 || b.y > h + 20) {
+          b.el.remove();
+          bullets.splice(i, 1);
+        }
+      }
+
+      shootMoveId = requestAnimationFrame(stepShootLoop);
     }
 
     startShootBtn.addEventListener("click", () => {
       cancelAnimationFrame(shootMoveId);
       clearInterval(shootTimerId);
+      clearShootEntities();
+
       shootScore = 0;
       shootTimeLeft = 25;
       shootScoreEl.textContent = "0";
       shootTimeEl.textContent = "25";
+      gunEl.style.transform = "translateX(-50%) rotate(0deg)";
       startShootBtn.disabled = true;
+      shootActive = true;
 
       createShootTarget();
+      shootMoveId = requestAnimationFrame(stepShootLoop);
 
       shootTimerId = setInterval(() => {
         shootTimeLeft--;
         shootTimeEl.textContent = shootTimeLeft;
         if (shootTimeLeft <= 0) {
+          shootActive = false;
           cancelAnimationFrame(shootMoveId);
           clearInterval(shootTimerId);
-          shootArena.innerHTML = "";
-          activeTargetEl = null;
+          clearShootEntities();
+          gunEl.style.transform = "translateX(-50%) rotate(0deg)";
           startShootBtn.disabled = false;
           showToast(`Oyun bitti! İsabet: ${shootScore} 🎯`);
         }
